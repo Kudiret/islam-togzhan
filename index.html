@@ -108,8 +108,14 @@ legend{padding:0;margin-bottom:10px}
 .f .btn{width:100%}
 .err{margin-top:-8px;color:var(--red);font-size:17px;font-weight:600}
 .err:empty{display:none}
-.ok{padding:14px 16px;border:1px solid var(--au);border-radius:14px;background:#fffaf0;font-size:18px;line-height:1.4;text-align:center}
+.ok{padding:22px 18px 12px;border:1px solid var(--au);border-radius:16px;background:#fffaf0;font-size:19px;line-height:1.4;text-align:center;animation:up .6s cubic-bezier(.2,.7,.2,1) both}
 .ok[hidden]{display:none}
+.ok-h{font:italic 600 36px/1.1 Cormorant,"Cormorant Garamond",Georgia,serif;color:var(--g)}
+.ok-a{margin-top:8px;color:var(--mu);font-size:18px;overflow-wrap:anywhere}
+.lnk{min-height:44px;margin-top:4px;padding:0 12px;border:0;background:none;color:var(--g);font:600 18px/1 "Cormorant Garamond",Georgia,serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lnk:focus-visible{outline:2px solid var(--au);outline-offset:2px;border-radius:8px}
+.f.done>:not(.ok){display:none}
+.btn:disabled{opacity:.65;cursor:progress}
 
 .ft{padding:46px 24px max(54px,env(safe-area-inset-bottom));background:var(--g3);color:#f3e3cf;text-align:center;border-top:3px double var(--au)}
 .ft svg{width:64px;height:38px;color:var(--au)}
@@ -272,7 +278,7 @@ legend{padding:0;margin-bottom:10px}
 
   <section class="sec" id="rsvp">
     <h2>Анкета</h2>
-    <p class="sub">Жауабыңыз той иелеріне WhatsApp арқылы жіберіледі</p>
+    <p class="sub">Жауабыңыз той иелеріне бірден жетеді</p>
     <form class="f" id="rf" novalidate>
       <div>
         <label for="nm">Аты-жөніңіз<span class="hint">Жұбайыңызбен бірге келетін болсаңыз, екі есімді де көрсетуіңізді сұраймыз</span></label>
@@ -284,8 +290,8 @@ legend{padding:0;margin-bottom:10px}
         <label class="opt" for="a2"><input type="radio" id="a2" name="a" value="Жоқ, өкінішке орай келе алмаймын">Жоқ, өкінішке орай келе алмаймын</label>
       </fieldset>
       <p class="err" id="err" role="alert"></p>
-      <a class="btn solid" id="send" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg>Жауапты жіберу</a>
-      <p class="ok" id="ok" hidden>Рахмет! WhatsApp-та дайын хабарлама ашылады, тек «Жіберу» түймесін басыңыз.</p>
+      <button class="btn solid" id="send" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg><span id="send-t">Жауапты жіберу</span></button>
+      <div class="ok" id="ok" role="status" hidden><p class="ok-h">Рахмет!</p><p>Жауабыңыз той иелеріне жіберілді.</p><p class="ok-a" id="ok-a"></p><button type="button" class="lnk" id="again">Жауапты өзгерту</button></div>
     </form>
   </section>
 </main>
@@ -306,8 +312,9 @@ legend{padding:0;margin-bottom:10px}
 
 <script>
 {
-  // Той иелерінің WhatsApp нөмірі, тек цифрлар: мысалы 77011234567. Бос болса, қонақ чатты өзі таңдайды.
-  const WA = '';
+  // Анкета жауаптары Google Формаға түседі, одан кестеге: «Той Ислам & Тоғжан: ответы гостей».
+  const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdchpnOCnYYRURXTa12b3M3LqvjOU9fg6igEP-WCSR0zsnUhw/formResponse';
+  const F_NAME = 'entry.1617560690', F_ANS = 'entry.726790708';
   const TOI = Date.parse('2026-12-29T19:00:00+05:00');
   const $ = id => document.getElementById(id);
 
@@ -370,32 +377,33 @@ legend{padding:0;margin-bottom:10px}
   document.addEventListener('click', firstTap);
 
   // анкета
-  const form = $('rf'), nm = $('nm'), send = $('send'), err = $('err'), ok = $('ok');
+  const form = $('rf'), nm = $('nm'), send = $('send'), sendT = $('send-t'), err = $('err'), ok = $('ok');
   const ans = () => { const c = form.querySelector('input[name=a]:checked'); return c ? c.value : ''; };
-  const update = () => {
-    const text = `Сәлеметсіз бе! Ислам мен Тоғжанның тойына анкета.\nАты-жөні: ${nm.value.trim()}\nЖауабы: ${ans()}`;
-    send.href = 'https://wa.me/' + WA + '?text=' + enc(text);
-  };
+  const store = o => { try { localStorage.setItem('toi-rsvp', JSON.stringify(o)); } catch (e) {} };
+  const done = (n, a) => { $('ok-a').textContent = n + ': ' + a; form.classList.add('done'); ok.hidden = false; };
   try {
     const saved = JSON.parse(localStorage.getItem('toi-rsvp') || '{}');
     if (saved.n) nm.value = saved.n;
     if (saved.a) { const r = form.querySelector(`input[name=a][value="${saved.a.replace(/"/g, '')}"]`); if (r) r.checked = true; }
+    if (saved.sent && saved.n && saved.a) done(saved.n, saved.a);
   } catch (e) {}
-  update();
-  form.addEventListener('input', () => {
-    update(); err.textContent = ''; ok.hidden = true;
-    try { localStorage.setItem('toi-rsvp', JSON.stringify({ n: nm.value, a: ans() })); } catch (e) {}
+  form.addEventListener('input', () => { err.textContent = ''; store({ n: nm.value, a: ans() }); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = nm.value.trim(), a = ans();
+    if (!n) { err.textContent = 'Аты-жөніңізді жазыңыз'; nm.focus(); return; }
+    if (!a) { err.textContent = 'Тойға келетін-келмейтініңізді таңдаңыз'; return; }
+    nm.blur(); send.disabled = true; sendT.textContent = 'Жіберілуде…';
+    fetch(FORM, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [F_NAME]: n, [F_ANS]: a }) })
+      .then(() => { store({ n, a, sent: true }); done(n, a); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); })
+      .catch(() => { err.textContent = 'Жіберілмеді. Интернетті тексеріп, қайта басыңыз.'; })
+      .finally(() => { send.disabled = false; sendT.textContent = 'Жауапты жіберу'; });
   });
-  send.addEventListener('click', e => {
-    if (!nm.value.trim()) { e.preventDefault(); err.textContent = 'Аты-жөніңізді жазыңыз'; nm.focus(); return; }
-    if (!ans()) { e.preventDefault(); err.textContent = 'Тойға келетін-келмейтініңізді таңдаңыз'; return; }
-    update(); ok.hidden = false;
-  });
-  form.addEventListener('submit', e => { e.preventDefault(); nm.blur(); });
+  $('again').addEventListener('click', () => { form.classList.remove('done'); ok.hidden = true; store({ n: nm.value, a: ans() }); nm.focus(); });
 
   // айналдырғанда блоктар біртіндеп шығады
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const rv = document.querySelectorAll('.paper h2, .sub, .dear, .who, .inv, .dv, .qt svg, .qt p, .cal, .prog li, #gcal, .venue, .vk, address, #place .btn, .cd-t, .cd-g div, .f > div, .f > fieldset, #send, .ft > *');
+    const rv = document.querySelectorAll('.paper h2, .sub, .dear, .who, .inv, .dv, .qt svg, .qt p, .cal, .prog li, #gcal, .venue, .vk, address, #place .btn, .cd-t, .cd-g div, .f > div:not(.ok), .f > fieldset, #send, .ft > *');
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
