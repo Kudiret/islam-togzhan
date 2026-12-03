@@ -354,10 +354,9 @@ legend{padding:0;margin-bottom:10px}
   const timer = setInterval(tick, 1000);
   tick();
 
-  // әуен: Indila, Love Story (Tilda нұсқасындағы файл). Браузер әуенді тек қонақ экранды басқаннан кейін қосады.
-  // Сайттың жанында music.mp3 жатса, сол ойнайды (тұрақты); болмаса Dropbox-тағы файл.
-  let MUSIC = 'https://dl.dropboxusercontent.com/scl/fi/ydo6keeb5wgo2t4uyncae/Love-story-Indila-backingtrackx.com.mp3?rlkey=la5qk6i5k2clbp8qxy60znxx2&dl=0';
-  fetch('music.mp3', { method: 'HEAD' }).then(r => { if (r.ok) MUSIC = 'music.mp3'; }).catch(() => {});
+  // әуен: Шопен, Ноктюрн Op. 9 No. 2 (Wikimedia Commons, CC0), сайттың өз файлы.
+  // Браузер әуенді тек қонақ экранды басқаннан кейін қосады.
+  const MUSIC = 'music.mp3';
   const au = $('au'), mb = $('mb');
   let started = false, userPaused = false, broken = !MUSIC;
   mb.hidden = broken;
